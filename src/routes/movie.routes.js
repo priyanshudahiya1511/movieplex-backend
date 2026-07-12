@@ -2,6 +2,7 @@ import express from "express";
 import {
   getMovies,
   getMoviesByCategory,
+  searchMovies,
   getFeatured,
   getRandomMovie,
   getMovieById,
@@ -13,6 +14,7 @@ const router = express.Router();
 router.get("/featured", getFeatured);
 router.get("/random", getRandomMovie);
 router.get("/category/:category", getMoviesByCategory);
+router.get("/search/:query", searchMovies);
 
 router.get("/", getMovies);
 router.get("/:id", getMovieById);

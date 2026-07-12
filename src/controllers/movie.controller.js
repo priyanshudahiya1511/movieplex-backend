@@ -1,10 +1,14 @@
-import Movie from "../models/movie.model.js";
+import tmdb, {
+  formatMovie,
+  fetchTrailer,
+  CATEGORY_QUERY,
+} from "../utils/tmdb.js";
 
 // GET /api/movies
 export const getMovies = async (req, res) => {
   try {
-    const movies = await Movie.find().sort({ rating: -1 });
-    res.json(movies);
+    const data = await tmdb("/movie/popular");
+    res.json(data.results.map((m) => formatMovie(m)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -13,10 +17,24 @@ export const getMovies = async (req, res) => {
 // GET /api/movies/category/:category
 export const getMoviesByCategory = async (req, res) => {
   try {
-    const movies = await Movie.find({ category: req.params.category }).sort({
-      rating: -1,
+    const filter = CATEGORY_QUERY[req.params.category];
+    if (!filter) return res.status(400).json({ message: "Unknown category" });
+
+    const data = await tmdb("/discover/movie", {
+      sort_by: "popularity.desc",
+      ...filter,
     });
-    res.json(movies);
+    res.json(data.results.map((m) => formatMovie(m)));
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// GET /api/movies/search/:query
+export const searchMovies = async (req, res) => {
+  try {
+    const data = await tmdb("/search/movie", { query: req.params.query });
+    res.json(data.results.map((m) => formatMovie(m)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -25,20 +43,20 @@ export const getMoviesByCategory = async (req, res) => {
 // GET /api/movies/featured
 export const getFeatured = async (req, res) => {
   try {
-    const movie = await Movie.findOne({ featured: true });
-    if (!movie) return res.status(404).json({ message: "No featured movie" });
-    res.json(movie);
+    const data = await tmdb("/trending/movie/week");
+    const movie = data.results[0];
+    res.json(formatMovie(movie, await fetchTrailer(movie.id)));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
 
-// GET /api/movies/random  → for the "Recommended for you" section
+// GET /api/movies/random
 export const getRandomMovie = async (req, res) => {
   try {
-    const [movie] = await Movie.aggregate([{ $sample: { size: 1 } }]);
-    if (!movie) return res.status(404).json({ message: "No movies found" });
-    res.json(movie);
+    const data = await tmdb("/movie/popular");
+    const movie = data.results[Math.floor(Math.random() * data.results.length)];
+    res.json(formatMovie(movie));
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -47,10 +65,9 @@ export const getRandomMovie = async (req, res) => {
 // GET /api/movies/:id
 export const getMovieById = async (req, res) => {
   try {
-    const movie = await Movie.findById(req.params.id);
-    if (!movie) return res.status(404).json({ message: "Movie not found" });
-    res.json(movie);
+    const movie = await tmdb(`/movie/${req.params.id}`);
+    res.json(formatMovie(movie, await fetchTrailer(movie.id)));
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(404).json({ message: "Movie not found" });
   }
 };

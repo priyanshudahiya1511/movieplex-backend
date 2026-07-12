@@ -3,8 +3,8 @@ import {
   getFavorites,
   toggleFavorite,
   removeFavorite,
-} from "../controllers/favorite.controller.js";
-import { protect } from "../middleware/auth.middleware.js";
+} from "../controllers/favourite.controller.js";
+import { protect } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 

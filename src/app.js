@@ -20,11 +20,11 @@ app.use(cookieParser());
 //import routes
 import authRoutes from "./routes/auth.routes.js";
 import movieRoutes from "./routes/movie.routes.js";
-import favoriteRoutes from "./routes/favourite.route.js";
+import favouriteRoutes from "./routes/favourite.route.js";
 
 //routes
 app.use("/api/auth", authRoutes);
 app.use("/api/movies", movieRoutes);
-app.use("/api/favorites", favoriteRoutes);
+app.use("/api/favorites", favouriteRoutes);
 
 export { app };
