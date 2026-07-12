@@ -17,4 +17,14 @@ app.use(express.urlencoded({ extended: true, limit: "5mb" }));
 app.use(express.static("public"));
 app.use(cookieParser());
 
+//import routes
+import authRoutes from "./routes/auth.routes.js";
+import movieRoutes from "./routes/movie.routes.js";
+import favoriteRoutes from "./routes/favourite.route.js";
+
+//routes
+app.use("/api/auth", authRoutes);
+app.use("/api/movies", movieRoutes);
+app.use("/api/favorites", favoriteRoutes);
+
 export { app };
